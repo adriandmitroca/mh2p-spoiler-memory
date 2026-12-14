@@ -3,7 +3,6 @@
 # Needs: JDK 17+, python3, curl, zip, unzip, shasum.
 set -euo pipefail
 
-VERSION=1.0.0
 ASM_URL=https://repo1.maven.org/maven2/org/ow2/asm/asm/9.7/asm-9.7.jar
 ASM_SHA1=073d7b3086e14beb604ced229c302feff6449723
 MODKIT_COMMIT=82f9452401022a4a5deadbbb4aaa86fdf7ce71fb   # LawPaul/MH2p_SD_ModKit "ModKit v2"
@@ -14,6 +13,7 @@ MANAGER_SHA256=e2722de82ff2f5584a62bff050cacc3eb7dce9fcd6cc550477d925a92ff5dee2 
 [[ $# -eq 1 && -f $1 ]] || { echo "usage: $0 <lsd.jar>" >&2; exit 2; }
 LSD_IN=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 ROOT=$(cd "$(dirname "$0")" && pwd)
+VERSION=$(cat "$ROOT/version.txt")   # maintained by release-please
 B=$ROOT/build
 rm -rf "$B" && mkdir -p "$B"/{tools,v52,classes,tool,test,jar,card}
 cd "$ROOT"

@@ -61,7 +61,7 @@ Needs JDK 17 or newer, `python3`, `curl`, `zip`, `unzip` and `shasum`. The scrip
 5. Runs the state machine tests and a load test with `-Xverify:all`.
 6. Writes the card zip to `dist/`.
 
-GitHub Actions runs the same build on every push. A `v*` tag that matches `VERSION` in `build.sh` publishes a release with the card zip.
+GitHub Actions runs the same build on every push. [release-please](https://github.com/googleapis/release-please) keeps a release pull request open, built from `feat:` and `fix:` commits. Merging it tags the release, updates `CHANGELOG.md` and `version.txt`, and the build attaches the card zip.
 
 ## Licence
 
