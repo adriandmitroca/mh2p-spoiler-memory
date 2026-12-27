@@ -27,6 +27,10 @@ The install script stops on any other firmware and installs nothing. The mod sha
 - Any error in the mod is caught and logged. The stock spoiler function stays as it is.
 - The log is `/mnt/ota/modkit/Logs/spoiler_memory.log`, capped at 256 KB. The ModKit copies it to `Logs/` on the SD card at each install run.
 
+### Known limits
+
+- If the spoiler menu is open while the mod extends the spoiler, the spoiler switch keeps showing "retracted". Close and open the menu again to see the correct state. The stock screen does not redraw while it is open when the spoiler moves without a press on that switch.
+
 ## Install
 
 1. Download `mh2p-spoiler-memory-<version>-AUG35-P2711.zip` from the Releases page.
