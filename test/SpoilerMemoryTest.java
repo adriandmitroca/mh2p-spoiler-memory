@@ -62,6 +62,17 @@ public class SpoilerMemoryTest {
                 Thread.sleep(3400);        // pulse fires at 3 s and lasts 150 ms
                 SpoilerMemory.onActuation("true", t += 3200); SpoilerMemory.onActuation("false", t += 150); // echo of our own pulse
                 SpoilerMemory.onState("EXTENDED", t += 2400); Thread.sleep(5500); break;
+            case "restore-hold":
+                SpoilerMemory.onState("RETRACTED", t += 5000); SpoilerMemory.onMessage("NO_MESSAGE");
+                Thread.sleep(3400);
+                SpoilerMemory.onMessage("RETRACTING_HOLD_BUTTON"); Thread.sleep(1000);
+                SpoilerMemory.onMessage("NO_MESSAGE"); Thread.sleep(2500); break;
+            case "hold-blocked":
+                SpoilerMemory.onState("RETRACTED", t += 5000); SpoilerMemory.onMessage("NO_MESSAGE");
+                Thread.sleep(3400);
+                SpoilerMemory.onMessage("RETRACTING_HOLD_BUTTON"); Thread.sleep(500);
+                SpoilerMemory.onMessage("NO_MESSAGE"); Thread.sleep(300);
+                SpoilerMemory.onMessage("THERMAL_PROTECTION"); Thread.sleep(1500); break;
             case "blocked":                // memory 1, J223 reports thermal protection
                 SpoilerMemory.onState("RETRACTED", t += 5000); SpoilerMemory.onMessage("THERMAL_PROTECTION"); Thread.sleep(3500); break;
             case "boot-extended":          // memory 1, spoiler still up at start, then driver retracts

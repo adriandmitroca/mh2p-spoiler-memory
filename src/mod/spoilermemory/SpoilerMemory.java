@@ -26,11 +26,15 @@ public final class SpoilerMemory {
     static final long SETTLE_MS = 3000;
     static final long PULSE_MS = 150;
     static final long VERIFY_MS = 5000;
+    static final long HOLD_WAIT_MS = 10000;
+    static final long POLL_MS = 200;
+    static final long SECOND_SETTLE_MS = 1000;
     static final long LOG_LIMIT = 262144;
 
     private static boolean attached = false;
     private static boolean bootHandled = false;
     private static boolean pulseActive = false;
+    private static boolean holdSeen = false;
     private static boolean remembered = false;
     private static long lastUserPressMs = 0;
     private static String lastState = "INVALID";
@@ -115,6 +119,17 @@ public final class SpoilerMemory {
 
     static synchronized void onMessage(String v) {
         lastMessage = v;
+        if (pulseActive && "RETRACTING_HOLD_BUTTON".equals(v)) {
+            holdSeen = true;
+        }
+    }
+
+    static synchronized boolean holdCleared() {
+        return holdSeen && "NO_MESSAGE".equals(lastMessage);
+    }
+
+    static synchronized boolean stillRetracted() {
+        return "RETRACTED".equals(lastState);
     }
 
     static synchronized boolean mayPulse() {
@@ -131,8 +146,30 @@ public final class SpoilerMemory {
 
     /** Restores the remembered position once. Sends false in every case where it sent true. */
     private static final class Pulse implements Runnable {
+        private boolean sentTrue = false;
+
+        private void press() throws InterruptedException {
+            sentTrue = true;
+            ctrl.accept(Boolean.TRUE);
+            Thread.sleep(PULSE_MS);
+            ctrl.accept(Boolean.FALSE);
+            sentTrue = false;
+        }
+
+        private boolean waitHoldCleared() throws InterruptedException {
+            for (long waited = 0; waited < HOLD_WAIT_MS; waited += POLL_MS) {
+                Thread.sleep(POLL_MS);
+                if (holdCleared()) {
+                    return true;
+                }
+                if (!stillRetracted()) {
+                    return false;
+                }
+            }
+            return false;
+        }
+
         public void run() {
-            boolean sentTrue = false;
             try {
                 Thread.sleep(SETTLE_MS);
                 if (!mayPulse()) {
@@ -141,11 +178,16 @@ public final class SpoilerMemory {
                 }
                 setPulseActive(true);
                 log("restore: pulse");
-                sentTrue = true;
-                ctrl.accept(Boolean.TRUE);
-                Thread.sleep(PULSE_MS);
-                ctrl.accept(Boolean.FALSE);
-                sentTrue = false;
+                press();
+                if (waitHoldCleared()) {
+                    Thread.sleep(SECOND_SETTLE_MS);
+                    if (mayPulse()) {
+                        log("restore: second pulse");
+                        press();
+                    } else {
+                        log(concat("second pulse skipped: ", describe()));
+                    }
+                }
                 Thread.sleep(VERIFY_MS);
                 log(concat("restore result: ", describe()));
             } catch (Throwable t) {

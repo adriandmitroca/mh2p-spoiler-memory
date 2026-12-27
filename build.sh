@@ -90,6 +90,8 @@ early-press 0 sent=[] memory=1
 early-press-stale 1 sent=[] memory=1
 null-ctrl 1 sent=[] memory=1
 restore 1 sent=[true, false] memory=1
+restore-hold 1 sent=[true, false, true, false] memory=1
+hold-blocked 1 sent=[true, false] memory=1
 blocked 1 sent=[] memory=1
 boot-extended 1 sent=[] memory=0
 auto-move 1 sent=[] memory=1
